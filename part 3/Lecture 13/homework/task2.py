@@ -18,7 +18,7 @@ class Map:
             else:
                 pass
         if flag==True:
-            num=raw.isdigit(key)
+            num=int(key)
             for keys in range(self.map):
                 if self.map[keys]==num:
                     self.map[keys].remove()

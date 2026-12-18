@@ -46,8 +46,8 @@ class Map:
         return len(self.map)
     def __add__(self,other):
         self.newlist={}
-        for key in range(self.list):
-            self.newlist[key]=self.[key]
+        for key in range(self.map):
+            self.newlist[key]=self.map[key]
         return self.newlist
 student = Map(str,str)
 student.add("Age","13")
