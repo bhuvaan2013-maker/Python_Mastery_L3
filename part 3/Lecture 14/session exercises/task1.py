@@ -185,13 +185,21 @@ def main():
                 if days <= 0:
                     print("Days must be greater than 0.")
                 else:
-                    manager.rent_vehicle(cid, reg, days)
+                    try:
+                        manager.rent_vehicle(cid, reg, days)
+                    except VehicleNotRegisteredError as v:
+                        print(v)
+                    except CustomerNotRegisteredError as c:
+                        print(c)
             except ValueError:
                 print("Invalid number of days.")
 
         elif choice == "5":
             reg = input("Enter vehicle registration number to return: ").strip()
-            manager.return_vehicle(reg)
+            try:
+                manager.return_vehicle(reg)
+            except NotAvailableError as n:
+                print(n)
 
         elif choice == "6":
             print("\n--- Rental History ---")
@@ -203,13 +211,5 @@ def main():
 
         else:
             print("Invalid choice. Please enter a number from 1 to 7")
-try:
-    main()
-except VehicleNotRegisteredError as e:
-    print(e)
-except CustomerNotRegisteredError as e:
-    print(e)
-except NotAvailableError as e:
-    print(e)
-finally:
-    print("Thank you for using rental manager")
+
+main()
