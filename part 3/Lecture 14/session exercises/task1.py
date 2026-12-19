@@ -1,3 +1,4 @@
+from datetime import datetime,timedelta
 class VehicleNotRegisteredError(Exception):
     pass
 class CustomerNotRegisteredError(Exception):
@@ -104,12 +105,16 @@ class RentalManager:
             if a!=None:
                 a.calculate_rent(days)
                 a.availability=False
+                rented_date=datetime.now().date()
+                due_date=rented_date+timedelta(days)
                 history={"Brand": a.brand, 
                         "Model":a.model,
                         "Days": days, 
                         "Rent":a.rent,
                         "Customer id":customer_id,
-                        "Registration no.": registration_number}
+                        "Registration no.": registration_number,
+                        "Rented date": rented_date,
+                        "Due date": due_date}
                 self.records.append(history)
                 return
             else:
