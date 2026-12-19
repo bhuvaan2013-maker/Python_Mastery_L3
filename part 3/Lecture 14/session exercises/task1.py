@@ -29,27 +29,29 @@ class Vehicle:
     def calculate_rent(self,days):
         self.rent=self.price_per_day*days
         self.availability=False
+        return self.rent
 class Car(Vehicle):
     def __init__(self,registration_number,brand,model,price_per_day,number_of_seats):
         super().__init__(registration_number,brand,model,price_per_day)
         self.number_of_seats=number_of_seats
     def calculate_rent(self,days):
-        tuff=super().calculate_rent(days)
-        tuff=+ 500
+        self.rent=super().calculate_rent(days)
+        self.rent+= 500
+        return self.rent
 class Bike(Vehicle):
     def __init__(self,registration_number,brand,model,price_per_day,engine_capacity):
         super().__init__(registration_number,brand,model,price_per_day)
         self.engine_capacity=engine_capacity
     def calculate_rent(self,days):
-        tuff=super().calculate_rent(days)
-        tuff=+ 200
+        self.rent=super().calculate_rent(days)
+        self.rent+= 200
 class Truck(Vehicle):
     def __init__(self,registration_number,brand,model,price_per_day,load_capacity):
         super().__init__(registration_number,brand,model,price_per_day)
         self.load_capacity=load_capacity
     def calculate_rent(self,days):
-        tuff=super().calculate_rent(days)
-        tuff=+ 1000
+        self.rent=super().calculate_rent(days)
+        self.rent+= 1000
 class Customer:
     def __init__(self,customer_id,name,phone_number):
         self.customer_id=customer_id
@@ -74,7 +76,7 @@ class RentalManager:
         self.customer=customer.copy()
         self.records=[]
     def add_vehicle(self,vehicle):
-        if isinstance(vehicle,Truck or Bike or Car):
+        if isinstance(vehicle,Vehicle):
             self.vehicles.append(vehicle)
         else:
             print("Needs to be a vehicle class")
@@ -84,11 +86,113 @@ class RentalManager:
         else:
             print(f"Needs to be a customer class")#
     def display_available_vehicles(self):
-        for a in range(self.vehicles):
+        for a in self.vehicles:
             if a.availability==True:
-                print(a.display_details())
+                a.display_details()
             else:
                 pass
     def rent_vehicle(self,customer_id,registration_number,days):
-        for a in range(self.customer):
-            if a.customer_id==customer_id
+        for a in self.customer:
+            if a.customer_id==customer_id:
+                flag=True
+            else:
+                flag=False
+        if flag==True:
+            for a in self.vehicles:
+                if a.registration_number==registration_number:
+                    a.calculate_rent(days)
+                    history=f"rented {a.brand} {a.model} for {days} days and costed {a.rent}"
+                    self.records.append(history)
+                    return
+                else:
+                    print("Vehicle not found")
+        else:
+            print("Customer not registered")
+    def return_vehicle(self,registration_number):
+        for a in self.vehicles:
+            if a.registration_number==registration_number:
+                if a.availability==False:
+                    print("Car returned")
+                    a.availability=True
+                else:
+                    print(f"Car is already availiable")
+            else:
+                pass
+    def display_rental_history(self):
+        for a in self.records:
+            print(a)
+def main():
+    manager = RentalManager([],[])
+
+    while True:
+        print("\n" + "=" * 40)
+        print("       VEHICLE RENTAL MANAGEMENT")
+        print("=" * 40)
+        print("\n1. Add Vehicle")
+        print("2. Register Customer")
+        print("3. Display Available Vehicles")
+        print("4. Rent a Vehicle")
+        print("5. Return a Vehicle")
+        print("6. Display Rental History")
+        print("7. Exit")
+
+        choice = input("\nEnter your choice: ").strip()
+
+        if choice == "1":
+            v_type = input("Enter vehicle type (Car/Bike/Truck): ").strip().lower()
+            reg = input("Enter registration number: ").strip()
+            brand = input("Enter brand: ").strip()
+            model = input("Enter model: ").strip()
+            try:
+                price = float(input("Enter price per day: "))
+                if v_type == "car":
+                    seats = int(input("Enter number of seats: "))
+                    manager.add_vehicle(Car(reg, brand, model, price, seats))
+                elif v_type == "bike":
+                    cc = int(input("Enter engine capacity (cc): "))
+                    manager.add_vehicle(Bike(reg, brand, model, price, cc))
+                elif v_type == "truck":
+                    load = float(input("Enter load capacity (tons): "))
+                    manager.add_vehicle(Truck(reg, brand, model, price, load))
+                else:
+                    print("Invalid vehicle type.")
+            except ValueError:
+                print("Invalid numeric input. Vehicle not added.")
+
+        elif choice == "2":
+            cid = input("Enter customer ID: ").strip()
+            name = input("Enter customer name: ").strip()
+            phone = input("Enter phone number: ").strip()
+            manager.register_customer(Customer(cid, name, phone))
+
+        elif choice == "3":
+            print("\n--- Available Vehicles ---")
+            manager.display_available_vehicles()
+
+        elif choice == "4":
+            cid = input("Enter customer ID: ").strip()
+            reg = input("Enter vehicle registration number: ").strip()
+            try:
+                days = int(input("Enter number of rental days: "))
+                if days <= 0:
+                    print("Days must be greater than 0.")
+                else:
+                    manager.rent_vehicle(cid, reg, days)
+            except ValueError:
+                print("Invalid number of days.")
+
+        elif choice == "5":
+            reg = input("Enter vehicle registration number to return: ").strip()
+            manager.return_vehicle(reg)
+
+        elif choice == "6":
+            print("\n--- Rental History ---")
+            manager.display_rental_history()
+
+        elif choice == "7":
+            print("Exiting system. Goodbye!")
+            break
+
+        else:
+            print("Invalid choice. Please enter a number from 1 to 7.")
+main()
