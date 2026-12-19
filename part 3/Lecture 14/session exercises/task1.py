@@ -1,3 +1,9 @@
+class VehicleNotRegisteredError(Exception):
+    pass
+class CustomerNotRegisteredError(Exception):
+    pass
+class NotAvailableError(Exception):
+    pass
 class Vehicle:
     def __init__(self,registration_number,brand,model,price_per_day):
         self.registration_number=registration_number
@@ -28,7 +34,6 @@ class Vehicle:
         print(f"Price per day: {self.price_per_day}")
     def calculate_rent(self,days):
         self.rent=self.price_per_day*days
-        self.availability=False
         return self.rent
 class Car(Vehicle):
     def __init__(self,registration_number,brand,model,price_per_day,number_of_seats):
@@ -53,38 +58,40 @@ class Truck(Vehicle):
         self.rent=super().calculate_rent(days)
         self.rent+= 1000
 class Customer:
-    def __init__(self,customer_id,name,phone_number):
-        self.customer_id=customer_id
+    id=1
+    def __init__(self,name,phone_number):
+        self.customer_id=Customer.id
+        Customer.id +=1
         self.name=name
         self.phone_number=phone_number
     def display_details(self):
         print(f"Customer ID: {self.customer_id}")
         print(f"Name: {self.name}")
         print(f"Phone Number: {self.phone_number}")
-    def rent_vehicle(self,type):
-        if type.lower()=="car":
-            print(f"Car rented")
-        elif type.lower()=="bike":
-            print(f"Bike rented")
-        elif type.lower()=="truck":
-            print(f"Truck rented")
-        else:
-            print("Invalid choice")
 class RentalManager:
     def __init__(self,vehicle:list[Vehicle],customer:list[Customer]):
         self.vehicles=vehicle.copy()
         self.customer=customer.copy()
         self.records=[]
+    def get_customer(self,customer_id):
+        for a in self.customer:
+            if a.customer_id==customer_id:
+                return a
+    def get_vehicle(self,registration_number):
+        for a in self.vehicles:
+            if a.registration_number==registration_number:
+                return a
     def add_vehicle(self,vehicle):
         if isinstance(vehicle,Vehicle):
             self.vehicles.append(vehicle)
         else:
-            print("Needs to be a vehicle class")
+            raise VehicleNotRegisteredError("Needs to be a vehicle class")
     def register_customer(self,customer):
         if isinstance(customer,Customer):
             self.customer.append(customer)
+            print(f"Customer id: {customer.id}")
         else:
-            print(f"Needs to be a customer class")#
+            raise CustomerNotRegisteredError("Needs to be a customer class")#
     def display_available_vehicles(self):
         for a in self.vehicles:
             if a.availability==True:
@@ -92,35 +99,36 @@ class RentalManager:
             else:
                 pass
     def rent_vehicle(self,customer_id,registration_number,days):
-        for a in self.customer:
-            if a.customer_id==customer_id:
-                flag=True
+        a=self.get_vehicle(registration_number)
+        if self.get_customer(customer_id)!=None:
+            if a!=None:
+                a.calculate_rent(days)
+                a.availability=False
+                history={"Brand": a.brand, 
+                        "Model":a.model,
+                        "Days": days, 
+                        "Rent":a.rent,
+                        "Customer id":customer_id,
+                        "Registration no.": registration_number}
+                self.records.append(history)
+                return
             else:
-                flag=False
-        if flag==True:
-            for a in self.vehicles:
-                if a.registration_number==registration_number:
-                    a.calculate_rent(days)
-                    history=f"rented {a.brand} {a.model} for {days} days and costed {a.rent}"
-                    self.records.append(history)
-                    return
-                else:
-                    print("Vehicle not found")
+                raise VehicleNotRegisteredError("Vehicle not found")
         else:
-            print("Customer not registered")
+            raise CustomerNotRegisteredError("Customer not registered")
     def return_vehicle(self,registration_number):
-        for a in self.vehicles:
-            if a.registration_number==registration_number:
-                if a.availability==False:
-                    print("Car returned")
-                    a.availability=True
-                else:
-                    print(f"Car is already availiable")
+        a=self.get_vehicle(registration_number)
+        if a!=None:
+            if a.availability==False:
+                print("Vehicle returned")
+                a.availability=True
             else:
-                pass
+                raise NotAvailableError(f"Vehicle is already availiable")
+        else:
+            raise VehicleNotRegisteredError("Vehicle not found")
     def display_rental_history(self):
-        for a in self.records:
-            print(a)
+        for key in self.records:
+            print(f"{key}:{self.records[key]}")
 def main():
     manager = RentalManager([],[])
 
@@ -195,4 +203,13 @@ def main():
 
         else:
             print("Invalid choice. Please enter a number from 1 to 7")
-main()
+try:
+    main()
+except VehicleNotRegisteredError as e:
+    print(e)
+except CustomerNotRegisteredError as e:
+    print(e)
+except NotAvailableError as e:
+    print(e)
+finally:
+    print("Thank you for using rental manager")
