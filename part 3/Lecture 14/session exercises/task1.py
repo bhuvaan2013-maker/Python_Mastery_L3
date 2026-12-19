@@ -194,5 +194,5 @@ def main():
             break
 
         else:
-            print("Invalid choice. Please enter a number from 1 to 7.")
+            print("Invalid choice. Please enter a number from 1 to 7")
 main()
