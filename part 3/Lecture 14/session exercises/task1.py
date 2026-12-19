@@ -85,7 +85,7 @@ class RentalManager:
         if isinstance(vehicle,Vehicle):
             self.vehicles.append(vehicle)
         else:
-            raise VehicleNotRegisteredError("Needs to be a vehicle class")
+            raise ValueError("Needs to be a vehicle class")
     def register_customer(self,customer):
         if isinstance(customer,Customer):
             self.customer.append(customer)
@@ -166,13 +166,17 @@ def main():
                     print("Invalid vehicle type.")
             except ValueError:
                 print("Invalid numeric input. Vehicle not added.")
+            except VehicleNotRegisteredError as v:
+                print(v)
 
         elif choice == "2":
             cid = input("Enter customer ID: ").strip()
             name = input("Enter customer name: ").strip()
             phone = input("Enter phone number: ").strip()
-            manager.register_customer(Customer(cid, name, phone))
-
+            try:
+                manager.register_customer(Customer(cid, name, phone))
+            except CustomerNotRegisteredError as c:
+                print(c)
         elif choice == "3":
             print("\n--- Available Vehicles ---")
             manager.display_available_vehicles()
