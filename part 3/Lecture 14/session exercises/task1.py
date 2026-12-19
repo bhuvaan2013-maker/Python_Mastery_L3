@@ -131,6 +131,9 @@ class RentalManager:
                 raise NotAvailableError(f"Vehicle is already availiable")
         else:
             raise VehicleNotRegisteredError("Vehicle not found")
+    def get_returndate(self,registration_number):
+        for history in self.records:
+            if history["Registration No."]
     def display_rental_history(self):
         for key in self.records:
             print(f"{key}:{self.records[key]}")
