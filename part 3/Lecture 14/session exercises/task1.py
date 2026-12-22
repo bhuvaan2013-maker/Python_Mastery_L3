@@ -127,13 +127,20 @@ class RentalManager:
             if a.availability==False:
                 print("Vehicle returned")
                 a.availability=True
+                current_date=datetime.now().date()
+                loan=self.get_returndate(registration_number)
+                if loan["Due date"]>current_date:
+                    print("Car is overdue")
+                    print("Pay 500 extra for the late fee")
+                    loan["Rent"]+=500
             else:
                 raise NotAvailableError(f"Vehicle is already availiable")
         else:
             raise VehicleNotRegisteredError("Vehicle not found")
     def get_returndate(self,registration_number):
         for history in self.records:
-            if history["Registration No."]
+            if history["Registration no."]==registration_number:
+                return history
     def display_rental_history(self):
         for key in self.records:
             print(f"{key}:{self.records[key]}")
